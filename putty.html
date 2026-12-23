@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>putty-terminal9 — the real PuTTY, embedded in Terminal9</title>
+<meta name="description" content="A Terminal9 plugin that embeds the real PuTTY program — configuration box and session terminals — in panes via XEmbed.">
+<style>
+  :root {
+    --putty-green: #006e2e;
+    --putty-green-dark: #004c1f;
+    --putty-green-pale: #e6f4ea;
+    --putty-ink: #1a1a1a;
+    --putty-term: #0a0f0a;
+    --putty-term-text: #57d957;
+    --rule: #cde3d3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--putty-ink);
+    background: #fff;
+  }
+  .page { max-width: 58em; margin: 0 auto; padding: 0 1.25em; }
+
+  /* PuTTY-style dark green title strip */
+  header.site {
+    background: var(--putty-green);
+    border-bottom: 4px solid var(--putty-green-dark);
+    color: #fff;
+  }
+  header.site .page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding-top: .9em;
+    padding-bottom: .9em;
+  }
+  .brand { display: flex; align-items: center; gap: .6em; }
+  .brand .monitor {
+    width: 34px; height: 30px;
+    border: 3px solid #fff;
+    border-radius: 3px;
+    position: relative;
+    flex: none;
+  }
+  .brand .monitor::after {
+    content: "";
+    position: absolute; left: 50%; bottom: -9px;
+    width: 18px; height: 3px;
+    margin-left: -9px;
+    background: #fff;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.55em;
+    font-weight: bold;
+    letter-spacing: .02em;
+  }
+  .brand .tag {
+    display: block;
+    font-size: .68em;
+    font-weight: normal;
+    color: #bfe8cc;
+  }
+  header.site nav a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 1.1em;
+    font-size: .9em;
+    border-bottom: 1px solid transparent;
+  }
+  header.site nav a:hover { border-bottom-color: #fff; }
+
+  h2 {
+    color: var(--putty-green-dark);
+    font-size: 1.15em;
+    background: var(--putty-green-pale);
+    border-left: 6px solid var(--putty-green);
+    padding: .35em .6em;
+    margin: 2em 0 .8em;
+  }
+  h3 { color: var(--putty-green-dark); font-size: 1em; margin: 1.4em 0 .4em; }
+  a { color: var(--putty-green); }
+  code, pre {
+    font-family: "Courier New", Courier, monospace;
+    background: var(--putty-green-pale);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+  code { padding: .05em .3em; }
+  pre {
+    padding: .7em .9em;
+    overflow-x: auto;
+    font-size: .9em;
+  }
+  table.dl {
+    border-collapse: collapse;
+    width: 100%;
+    margin: .8em 0;
+  }
+  table.dl th, table.dl td {
+    border: 1px solid var(--rule);
+    padding: .45em .7em;
+    text-align: left;
+    font-size: .92em;
+  }
+  table.dl th { background: var(--putty-green-pale); }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.2em 0;
+    border: 1px solid #888;
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  footer {
+    margin-top: 3em;
+    border-top: 1px solid var(--rule);
+    padding: 1em 0 2.5em;
+    font-size: .82em;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="page">
+    <div class="brand">
+      <span class="monitor" aria-hidden="true"></span>
+      <h1>putty-terminal9
+        <span class="tag">the real PuTTY, embedded in Terminal9</span>
+      </h1>
+    </div>
+    <nav aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#download">Download</a>
+      <a href="#credits">Credits</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+
+<h2 id="about">About</h2>
+<p>
+  <strong>putty-terminal9</strong> embeds the actual <code>putty</code> program
+  inside Terminal9 panes via XEmbed — not a reimplementation, not a lookalike:
+  the real binary, its real Configuration dialog, its real session terminals.
+  A Terminal9 control pane sits on top with the usual <code>9*</code> commands,
+  and every PuTTY window gets its own tab below.
+</p>
+
+<img class="shot" src="https://terminal9.neocities.org/putty_plugin_screenshot.png"
+     alt="putty-terminal9 plugin window: terminal control pane on top, embedded PuTTY tabs below">
+
+<h2 id="features">Features</h2>
+<ul>
+  <li><strong>Real PuTTY.</strong> The plugin spawns the actual
+    <code>putty</code> binary — SSH, Telnet, Raw, serial, saved sessions,
+    every option page, no reimplemented subset.</li>
+  <li><strong>One tab per window.</strong> The Configuration box plugs into
+    the first tab; clicking <em>Open</em> embeds the session terminal in a
+    new tab labeled with the host/IP, and a fresh config box respawns in
+    the first tab.</li>
+  <li><strong>Full keyboard input.</strong> XEmbed focus forwarding — type in
+    the embedded session exactly as you would in standalone PuTTY.</li>
+  <li><strong>Terminal9 control pane.</strong> A VTE pane on top with
+    <code>putty</code>, <code>ssh</code>, and <code>9help</code> commands;
+    saved sessions appear in the PuTTY menubar menu.</li>
+  <li><strong>Standalone .deb.</strong> Ships <code>putty-terminal9</code>
+    plus <code>putty9</code> (the patched binary) straight onto
+    <code>/usr/bin</code>.</li>
+</ul>
+
+<h2 id="install">Install</h2>
+<h3>Terminal9 plugin</h3>
+<p>Inside any Terminal9 pane, run <code>plugin</code> with the path to the
+  loader — it installs everything into
+  <code>~/.config/terminal9/plugins/</code>:</p>
+<pre>sudo -k &amp;&amp; plugin path/to/putty-terminal9.bash</pre>
+<p>Then inside any Terminal9 pane, run the plugin with the
+  <code>putty</code> command:</p>
+<pre>putty [[user@]host[:port]]</pre>
+
+<h3>Standalone</h3>
+<p>Run the .deb installer:</p>
+<pre>sudo dpkg -i putty-terminal9_1.7_amd64.deb
+putty-terminal9</pre>
+
+<h3>From source</h3>
+<pre>cd putty &amp;&amp; cmake --build build --target putty
+cd ../putty-terminal9-plugin-1.7 &amp;&amp; make -f Makefile.t9</pre>
+
+<h3>npm package</h3>
+<pre>npm i @0hex01/putty-terminal9-plugin</pre>
+<p>The package carries the loader, the native module, the standalone app,
+  the patched <code>putty</code> binary it embeds, and the bundled saved
+  session — install globally to put <code>putty-terminal9</code> and
+  <code>putty9</code> on your PATH:</p>
+<pre>npm i -g @0hex01/putty-terminal9-plugin</pre>
+
+<h2 id="download">Download</h2>
+<table class="dl">
+  <tr><th>File</th><th>What it is</th></tr>
+  <tr><td><code>putty-terminal9_1.7_amd64.deb</code></td>
+      <td>Standalone installer: app + patched PuTTY to <code>/usr/bin</code></td></tr>
+  <tr><td><code>putty-terminal9.bash</code></td>
+      <td>Terminal9 plugin loader — run it once to install</td></tr>
+  <tr><td><code>putty-terminal9.so</code></td>
+      <td>Native plugin module (built by the loader or Makefile)</td></tr>
+</table>
+
+<h2 id="credits">Credits</h2>
+<p>
+  Plugin created by <strong>0hex01 (Michael McClure)</strong>.<br>
+  PuTTY is written and maintained by
+  <a href="https://www.chiark.greenend.org.uk/~sgtatham/">Simon Tatham</a>.
+</p>
+
+<footer>
+  <div class="page" style="padding:0">
+    <p>putty-terminal9 1.7 — released under the
+      <a href="LICENSE">MIT License</a>, the same terms as PuTTY itself.</p>
+  </div>
+</footer>
+
+</main>
+</body>
+</html>

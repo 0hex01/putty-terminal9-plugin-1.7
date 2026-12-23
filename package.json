@@ -1,0 +1,41 @@
+{
+  "name": "@0hex01/putty-terminal9-plugin",
+  "version": "1.7.0",
+  "description": "Real PuTTY embedded in Terminal9 tabs: patched putty binary with the Configuration box and session windows as plugin tabs <https://terminal9.neocities.org/putty.html>",
+  "bin": {
+    "putty-terminal9": "./putty-terminal9-app",
+    "putty9": "./putty/build/putty"
+  },
+  "files": [
+    "putty-terminal9.bash",
+    "putty-terminal9.so",
+    "putty-terminal9-app",
+    "putty/build/putty",
+    "sessions",
+    "test-server.py",
+    "putty.html",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0hex01/putty-terminal9-plugin-1.4.git"
+  },
+  "keywords": [
+    "terminal9",
+    "putty",
+    "ssh",
+    "telnet",
+    "terminal",
+    "plugin"
+  ],
+  "author": "0hex01 (Michael McClure)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/0hex01/putty-terminal9-plugin-1.4/issues"
+  },
+  "homepage": "https://terminal9.neocities.org/putty.html"
+}

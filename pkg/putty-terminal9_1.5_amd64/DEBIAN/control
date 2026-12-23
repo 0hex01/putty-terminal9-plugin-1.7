@@ -1,0 +1,7 @@
+Package: putty-terminal9
+Version: 1.5
+Architecture: amd64
+Maintainer: 0hex01 (Michael McClure)
+Depends: libgtk-3-0t64 | libgtk-3-0, libvte-2.91-0, libx11-6
+Description: PuTTY program embedded in Terminal9 panes via XEmbed
+ Standalone app plus the Terminal9 native plugin.

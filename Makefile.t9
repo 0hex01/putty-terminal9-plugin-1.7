@@ -1,0 +1,65 @@
+# Build putty-terminal9 — a Terminal9 native plugin hosting the real
+# PuTTY program embedded via XEmbed (GtkSocket + GtkPlug).
+#
+# Prereqs: `cmake --build $(PUTTY_DIR)/build` produced $(PUTTY_DIR)/build/putty (the real binary,
+# patched to honour PUTTY_PLUG_ID).
+# Usage:   make -f Makefile.t9          (plugin + standalone app)
+#          make -f Makefile.t9 install  (into ~/.config/terminal9/plugins)
+
+VERSION := 1.7
+PUTTY_DIR ?= $(if $(wildcard putty/build/putty),putty,$(HOME)/CascadeProjects/putty)
+
+CC      := gcc
+GTK_CFLAGS := $(shell pkg-config --cflags gtk+-3.0 vte-2.91)
+GTK_LIBS   := $(shell pkg-config --libs gtk+-3.0 vte-2.91) -lX11
+
+CFLAGS  := -O2 -fPIC $(GTK_CFLAGS) -Wall
+
+all: putty-terminal9.so putty-terminal9-app
+
+putty-terminal9.o: putty-terminal9.c terminal9-window-controls.h Makefile.t9
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+putty-terminal9-app.o: putty-terminal9-app.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+putty-terminal9.so: putty-terminal9.o
+	$(CC) -shared -fPIC -o $@ $^ $(GTK_LIBS)
+
+putty-terminal9-app: putty-terminal9-app.o putty-terminal9.o
+	$(CC) -o $@ $^ $(GTK_LIBS)
+
+app: putty-terminal9-app
+
+install: putty-terminal9.so putty-terminal9-app
+	PUTTY_DIR="$(PUTTY_DIR)" bash ./putty-terminal9.bash
+
+# Standalone .deb: both binaries go straight on the system path —
+# /usr/bin/putty-terminal9 (the app) and /usr/bin/putty9 (the patched
+# PuTTY it embeds; `putty9` avoids clashing with a stock `putty` install).
+DEB_NAME := putty-terminal9_$(VERSION)_amd64
+PKG_DIR  := pkg/$(DEB_NAME)
+
+deb: putty-terminal9-app
+	rm -rf $(PKG_DIR)
+	install -d $(PKG_DIR)/DEBIAN \
+	    $(PKG_DIR)/usr/bin \
+	    $(PKG_DIR)/usr/share/doc/putty-terminal9
+	install -Dm755 putty-terminal9-app \
+	    $(PKG_DIR)/usr/bin/putty-terminal9
+	install -Dm755 $(PUTTY_DIR)/build/putty \
+	    $(PKG_DIR)/usr/bin/putty9
+	install -Dm644 README.md \
+	    $(PKG_DIR)/usr/share/doc/putty-terminal9/README.md
+	install -Dm644 LICENSE \
+	    $(PKG_DIR)/usr/share/doc/putty-terminal9/copyright
+	printf 'Package: putty-terminal9\nVersion: $(VERSION)\nArchitecture: amd64\nMaintainer: 0hex01 (Michael McClure)\nDepends: libgtk-3-0t64 | libgtk-3-0, libvte-2.91-0, libx11-6\nDescription: PuTTY program embedded in Terminal9 panes via XEmbed\n Standalone app plus the Terminal9 native plugin.\n' \
+	    > $(PKG_DIR)/DEBIAN/control
+	dpkg-deb --root-owner-group --build $(PKG_DIR) $(DEB_NAME).deb
+
+clean:
+	rm -f putty-terminal9.o putty-terminal9-app.o \
+	    putty-terminal9.so putty-terminal9-app
+	rm -rf pkg
+
+.PHONY: all app install deb clean
