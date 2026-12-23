@@ -46,13 +46,42 @@ static gboolean t9_fullscreen_changed(GtkWidget *window, GdkEventWindowState *ev
     return FALSE;
 }
 
+static gboolean t9_dropdown_hide(gpointer data)
+{
+    GtkWidget *dropdown = GTK_WIDGET(data);
+    g_object_set_data(G_OBJECT(dropdown), "t9-hide-source", GUINT_TO_POINTER(0));
+    gtk_widget_hide(dropdown);
+    return G_SOURCE_REMOVE;
+}
+
 static gboolean t9_edge_crossing(GtkWidget *edge, GdkEventCrossing *event, gpointer data)
 {
     (void)edge;
-    // Crossing into a button or opening a menu should keep the bar visible.
-    if (event->detail != GDK_NOTIFY_INFERIOR && event->mode != GDK_CROSSING_GRAB &&
-        event->mode != GDK_CROSSING_GTK_GRAB)
-        gtk_widget_set_visible(GTK_WIDGET(data), event->type == GDK_ENTER_NOTIFY);
+    GtkWidget *dropdown = GTK_WIDGET(data);
+    // Only real pointer crossings toggle the bar. Crossings synthesized when
+    // a window appears or disappears under the pointer (VIRTUAL details) or
+    // during grabs would retrigger the toggle and ping-pong the bar's
+    // visibility forever — showing the bar under the pointer produces a
+    // virtual leave, which hid it, which produced a virtual enter, and so on.
+    if (event->mode != GDK_CROSSING_NORMAL ||
+        (event->detail != GDK_NOTIFY_ANCESTOR &&
+         event->detail != GDK_NOTIFY_NONLINEAR))
+        return FALSE;
+    guint pending = GPOINTER_TO_UINT(
+        g_object_get_data(G_OBJECT(dropdown), "t9-hide-source"));
+    if (pending) {
+        g_source_remove(pending);
+        g_object_set_data(G_OBJECT(dropdown), "t9-hide-source", GUINT_TO_POINTER(0));
+    }
+    if (event->type == GDK_ENTER_NOTIFY) {
+        gtk_widget_show(dropdown);
+    } else {
+        // Defer hiding briefly so the leave/enter pairs that children under
+        // the pointer generate cannot toggle the bar twice in one motion.
+        pending = g_timeout_add(300, t9_dropdown_hide, dropdown);
+        g_object_set_data(G_OBJECT(dropdown), "t9-hide-source",
+                          GUINT_TO_POINTER(pending));
+    }
     return FALSE;
 }
 
