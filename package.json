@@ -1,6 +1,6 @@
 {
   "name": "@0hex01/putty-terminal9-plugin",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Real PuTTY embedded in Terminal9 tabs: patched putty binary with the Configuration box and session windows as plugin tabs <https://terminal9.neocities.org/putty.html>",
   "bin": {
     "putty-terminal9": "./putty-terminal9-app",
