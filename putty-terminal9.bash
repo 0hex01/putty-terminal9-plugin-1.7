@@ -5,6 +5,12 @@
 # Kodachi permits some passwordless sudo commands. Check the same operation
 # without a ticket, then require fresh validation on every launch.
 _terminal9_putty_authenticate() {
+    # Inside a 9sandbox pane sudo cannot run (no_new_privs) and there is no
+    # privilege to gate; skip the load-time password check. Installs still
+    # authenticate on the host.
+    if [[ ${TERMINAL9_SANDBOX-} == 1 && ${1-} != install ]]; then
+        return 0
+    fi
     if (( EUID == 0 )) || /usr/bin/sudo -n -k -- /usr/bin/id -u >/dev/null 2>&1; then
         printf 'putty requires a desktop user with password-protected sudo.\n' >&2
         return 1
